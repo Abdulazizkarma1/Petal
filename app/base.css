@@ -20,3 +20,5 @@ html[data-theme=dark]{color-scheme:dark;--paper:#1e1b29;--surface:#2d283f;--ink:
 [data-theme=dark] nav button:not([aria-current]) svg{color:var(--sub)}
 .theme{display:flex;background:var(--paper);border-radius:12px;padding:4px;border:1px solid var(--line);margin:0 3px 24px;gap:3px}.theme button{color:var(--sub);flex:1;min-height:39px;font-size:15px}
 [data-theme=dark] .theme button:last-child,html:not([data-theme=dark]) .theme button:first-child{background:var(--active);color:var(--accent)}
+
+.field{display:grid;gap:11px;font-weight:700;margin-top:24px}.field input{height:55px;font-weight:400;font-size:17px}
