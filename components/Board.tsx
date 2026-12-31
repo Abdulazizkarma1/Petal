@@ -1,6 +1,7 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
-import {Menu,List as ListIcon,ChevronRight,Ellipsis,Pencil,Trash2} from 'lucide-react'
+import {Share,Join} from './Share'
+import {UserPlus,Menu,List as ListIcon,ChevronRight,Ellipsis,Pencil,Trash2} from 'lucide-react'
 import {Logo} from './Logo'
 import {Sidebar,Avatar} from './Sidebar'
 import {useBoard} from './useBoard'
@@ -16,6 +17,7 @@ export default function Board(){
  const [collapsed,collapse]=useState(false),[change,show]=useState<Change>()
  const [filter,setFilter]=useState<Filter>('All'),[notice,say]=useState('')
  useEffect(()=>{setFilter('All');say('')},[list?.id])
+ const [sharing,share]=useState<'invite'|'join'>()
  const drawer=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
  function close(e:Event){document.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(el=>{
@@ -26,7 +28,7 @@ export default function Board(){
  return ()=>{document.removeEventListener('click',close);document.removeEventListener('keydown',escape)}
  },[])
  if(!data)return <main className="center"><Logo/>{error?<><p role="alert">{error}</p><button onClick={refresh}>Retry</button></>:<span role="status">Opening your lists…</span>}</main>
- const sidebar=<Sidebar data={data} selected={list?.id} select={id=>{drawer.current?.close();select(id)}} create={()=>{drawer.current?.close();show({action:'create'})}} collapse={()=>{if(drawer.current?.open)drawer.current.close();else collapse(true)}} act={act}/>
+ const sidebar=<Sidebar join={()=>{drawer.current?.close();share('join')}} data={data} selected={list?.id} select={id=>{drawer.current?.close();select(id)}} create={()=>{drawer.current?.close();show({action:'create'})}} collapse={()=>{if(drawer.current?.open)drawer.current.close();else collapse(true)}} act={act}/>
  const visible=list?.tasks.filter(t=>filter==='All'||t.done===(filter==='Done'))||[]
  async function reorder(from:number,to:number){
   if(!list||to<0||to>=list.tasks.length||from===to||busy)return
@@ -41,7 +43,8 @@ export default function Board(){
  <main className="main"><div className="top">
  <button className="icon reveal" aria-label="Open sidebar" onClick={()=>matchMedia('(max-width: 820px)').matches?drawer.current?.showModal():collapse(false)}><Menu/></button>
  <div className="crumb"><ListIcon size={19}/>{!list||owner?'My lists':'Shared with me'}{list&&<><ChevronRight size={16}/><b>{list.name}</b></>}</div><div className="small-logo"><Logo/></div>
- {list&&<div className="tools"><Avatar name={data.user.name}/>
+ {list&&<div className="tools"><div className="avatars">{list.people?.filter(p=>p.accepted).slice(0,3).map(p=><Avatar key={p.id} name={p.name}/>)}</div>
+ {owner?<button className="outline share" onClick={()=>share('invite')} aria-label="Share"><UserPlus size={19}/><span>Share</span></button>:<button className="text" onClick={()=>{if(confirm('Leave this list?'))act({action:'revoke',list:list.id,member:data.user.id})}}>Leave</button>}
  {owner&&<details><summary aria-label="List options"><Ellipsis/></summary><div className="pop">
  <button onClick={()=>show({action:'rename'})}><Pencil size={18}/>Rename list</button>
  <button onClick={()=>show({action:'remove'})}><Trash2 size={18}/>Delete list</button></div></details>}</div>}
@@ -54,6 +57,8 @@ export default function Board(){
  <ul aria-label="Tasks">{visible.map((task,index)=><Row index={index} count={visible.length} move={filter==='All'?n=>reorder(index,n):undefined} key={task.id} task={task} act={act} list={list.id} change={show} busy={busy}/>)}</ul>
  {!visible.length&&<p className="empty">{filter==='Done'?'No completed tasks yet.':filter==='Open'?'No open tasks.':'Add your first task to get started.'}</p>}</div>:<First act={act} busy={busy}/>}
  </main>
+ {sharing==='invite'&&owner&&list&&<Share list={list} busy={busy} error={error} act={act} close={()=>{fail('');share(undefined)}}/>}
+ {sharing==='join'&&<Join select={select} busy={busy} error={error} act={act} close={()=>{fail('');share(undefined)}}/>}
  {change&&<Changes act={act} list={list} busy={busy} change={change} error={error} close={()=>{show(undefined);fail('')}}/>}
  </div>
 }

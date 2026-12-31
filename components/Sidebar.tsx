@@ -4,7 +4,7 @@ import {Logo} from './Logo'
 import {Workspace,initials,remaining} from '@/lib/types'
 import type {Act} from './useBoard'
 export function Avatar({name}:{name:string}){return <span aria-hidden className="avatar">{initials(name)}</span>}
-export function Sidebar({data,selected,select,create,collapse,act}:{data:Workspace;selected?:string;select:(s:string)=>void;create:()=>void;collapse:()=>void;act:Act}){
+export function Sidebar({data,selected,select,create,collapse,act,join}:{join:()=>void;data:Workspace;selected?:string;select:(s:string)=>void;create:()=>void;collapse:()=>void;act:Act}){
  const [menu,set]=useState(false)
  const {user,lists}=data
  return <div className="navigation" onKeyDown={e=>{if(e.key==='Escape')set(false)}}>
@@ -15,7 +15,7 @@ export function Sidebar({data,selected,select,create,collapse,act}:{data:Workspa
  return group.length?<section key={label}><h2>{label}</h2>{group.map((l,index)=>{
  const Icon=i?Users:([Star,House,Book,ShoppingBag][index]||ListChecks)
  return <button key={l.id} aria-current={l.id===selected?'page':undefined} onClick={()=>select(l.id)}><Icon size={19}/><span>{l.name}</span><small aria-label={remaining(l)+' open'}>{remaining(l)}</small></button>
- })}</section>:null})}</nav>
+ })}</section>:null})}<button className="join-list" onClick={join}><Users size={18}/>Join list</button></nav>
  <div className="theme" role="group" aria-label="Appearance">{['Light','Dark'].map((t,i)=><button key={t} onClick={()=>{document.documentElement.dataset.theme=t.toLowerCase();try{localStorage.setItem('petal-theme',t.toLowerCase())}catch{}}}>{i?<Moon size={18}/>:<Sun size={18}/>}{t}</button>)}</div>
  <div className="sidebar-foot">
  {menu&&<div className="account pop"><p>{user.login}</p><button onClick={()=>act({action:'logout'})}><LogOut size={18}/>Sign out</button></div>}
