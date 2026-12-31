@@ -26,6 +26,14 @@ export async function POST(req:Request){
  if(action==='create')result=await db.from('lists').insert({name:required(input.name,'a list name',100)}).select('id').single()
  else if(action==='rename')result=await db.from('lists').update({name:required(input.name,'a list name',100)}).eq('id',uuid(input.list)).select('id').single()
  else if(action==='remove')result=await db.from('lists').delete().eq('id',uuid(input.list)).select('id').single()
+ else if(action==='add')result=await db.from('tasks').insert({list_id:uuid(input.list),body:required(input.body,'a task',500)}).select('id').single()
+ else if(action==='edit'||action==='toggle'||action==='delete'){
+ const id=uuid(input.id),list=uuid(input.list)
+ if(action==='toggle'&&typeof input.done!=='boolean')throw new InputError('Invalid task state.')
+ const t=db.from('tasks')
+ const mutation=action==='edit'?t.update({body:required(input.body,'a task',500)}):action==='toggle'?t.update({done:input.done}):t.delete()
+ result=await mutation.eq('id',id).eq('list_id',list).select('id').single()
+ }
  else return reply({error:'Unknown action.'},400)
  if(result.error)return reply({error:'That list or task is no longer available. Refresh and try again.'},409)
  return reply({id:result.data?.id})
