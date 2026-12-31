@@ -39,6 +39,8 @@ export async function current(){
 }
 export function sameOrigin(req:Request){
  const origin=req.headers.get('origin')
- return !!origin && new URL(origin).host===req.headers.get('host') && req.headers.get('content-type')?.startsWith('application/json')
+ if(!origin||!URL.canParse(origin)||req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return false
+ const site=new URL(origin)
+ return site.origin===origin && site.host===req.headers.get('host') && (site.protocol==='https:'||(!options.secure&&site.protocol==='http:'))
 }
 export const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
