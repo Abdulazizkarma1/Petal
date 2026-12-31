@@ -29,6 +29,6 @@ At the last production check, both social providers were disabled. Public email 
 
 ## Checks
 
-Run `npm test`, `npm run check`, `npm run build`, `npx playwright install chromium`, and `npx playwright test`. Browser checks use a local workspace fixture. GitHub Actions also applies the migrations and exercises access policies as two users on a disposable PostgreSQL instance on every push and pull request. Never run `tests/database.sql` against an existing project.
+Run `npm test`, `npm run check`, `npm run build`, `npx playwright install chromium`, and `npx playwright test`. Playwright uses a workspace fixture and an isolated Auth server on ports 3187 and 3190. It exercises keyboard navigation, dialog behavior, automated WCAG checks, both OAuth callbacks and the reset flow. These tests do not deliver email or use real Google or GitHub credentials. GitHub Actions also applies the migrations and exercises access policies as two users on a disposable PostgreSQL instance on every push and pull request. Never run `tests/database.sql` against an existing project.
 
 For an optional sample workspace, replace the two placeholders in `scripts/demo.sql` with dedicated test user IDs before running it in the SQL editor. It replaces the six named sample lists for those users. Keep credentials outside Git.
