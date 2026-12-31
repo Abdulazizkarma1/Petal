@@ -46,6 +46,12 @@ export async function POST(req:Request){
  result=await db.rpc('reorder_tasks',{target:uuid(input.list),previous:input.previous.map(uuid),desired:input.desired.map(uuid)})
  if(!result.data)return reply({error:'This list has changed. Refresh and try again.'},409)
  }
+ else if(['invite','respond','revoke'].includes(action)){
+ const params=action==='invite'?{target:uuid(input.list),handle:required(input.handle,'a recipient',160)}:action==='respond'?{invitation:uuid(input.code),accept:input.accept===true}:{target:uuid(input.list),member:uuid(input.member)}
+ const result=await db.rpc(action==='revoke'?'revoke_member':action,params)
+ if(result.error||!result.data)return reply({error:action==='respond'?'This invitation is invalid, expired or for a different account.':'Access could not be changed.'},409)
+ return reply({id:result.data,updated:await snapshot(auth)})
+ }
  else return reply({error:'Unknown action.'},400)
  if(result.error)return reply({error:'That list or task is no longer available. Refresh and try again.'},409)
  const updated=await snapshot(auth).catch(()=>undefined)
