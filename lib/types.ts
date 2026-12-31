@@ -1,4 +1,4 @@
-export type Task={id:string;body:string;done:boolean}
+export type Task={id:string;body:string;done:boolean;due?:string|null}
 export type List={id:string;name:string;owner_id:string;tasks:Task[]}
 export type Account={id:string;name:string;login:string}
 export type Workspace={user:Account;lists:List[]}
