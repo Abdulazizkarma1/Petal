@@ -1,0 +1,10 @@
+project_id = "petal"
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/login", "http://localhost:3000/auth/callback"]
+enable_anonymous_sign_ins = false
+
+[functions.register]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/register/index.mts"
