@@ -20,3 +20,25 @@ export async function clearSession(){
  const jar=await cookies()
  for(const key of ['petal-access','petal-session','petal-login','petal-proof'])jar.delete(key)
 }
+export async function current(){
+ const jar=await cookies()
+ const token=jar.get('petal-access')?.value
+ const refresh=jar.get('petal-session')?.value
+ if(!refresh)return null
+ const login=decodeURIComponent(jar.get('petal-login')?.value||'')
+ if(token){
+  const {data,error}=await client().auth.getUser(token)
+  if(data.user)return {db:client(token),user:data.user,token,login}
+  if(error&&(!error.status||error.status>=500))throw error
+ }
+ const {data,error}=await client().auth.refreshSession({refresh_token:refresh})
+ if(error&&(!error.status||error.status>=500))throw error
+ if(!data.session||!data.user){await clearSession();return null}
+ await saveSession(data.session,login)
+ return {db:client(data.session.access_token),user:data.user,token:data.session.access_token,login}
+}
+export function sameOrigin(req:Request){
+ const origin=req.headers.get('origin')
+ return !!origin && new URL(origin).host===req.headers.get('host') && req.headers.get('content-type')?.startsWith('application/json')
+}
+export const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
