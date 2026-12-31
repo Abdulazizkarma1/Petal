@@ -7,12 +7,15 @@ import {useBoard} from './useBoard'
 import {Banner} from './Banner'
 import {Changes,Change} from './Changes'
 import {Composer} from './Composer'
+import {Filters,Filter} from './Filters'
 import {Row} from './Row'
 import {First} from './First'
 import './board.css'
 export default function Board(){
  const {data,list,select,act,error,busy,refresh,fail}=useBoard()
  const [collapsed,collapse]=useState(false),[change,show]=useState<Change>()
+ const [filter,setFilter]=useState<Filter>('All'),[notice,say]=useState('')
+ useEffect(()=>{setFilter('All');say('')},[list?.id])
  const drawer=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
  function close(e:Event){document.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(el=>{
@@ -24,6 +27,13 @@ export default function Board(){
  },[])
  if(!data)return <main className="center"><Logo/>{error?<><p role="alert">{error}</p><button onClick={refresh}>Retry</button></>:<span role="status">Opening your lists…</span>}</main>
  const sidebar=<Sidebar data={data} selected={list?.id} select={id=>{drawer.current?.close();select(id)}} create={()=>{drawer.current?.close();show({action:'create'})}} collapse={()=>{if(drawer.current?.open)drawer.current.close();else collapse(true)}} act={act}/>
+ const visible=list?.tasks.filter(t=>filter==='All'||t.done===(filter==='Done'))||[]
+ async function reorder(from:number,to:number){
+  if(!list||to<0||to>=list.tasks.length||from===to||busy)return
+  const previous=list.tasks.map(t=>t.id),desired=[...previous]
+  desired.splice(to,0,desired.splice(from,1)[0])
+  if(await act({action:'move',list:list.id,previous,desired}))say('Moved task to position '+(to+1))
+ }
  const owner=list?.owner_id===data.user.id
  return <div className={'board '+(collapsed?'collapsed':'')}>
  <aside>{sidebar}</aside>
@@ -39,8 +49,10 @@ export default function Board(){
  {error&&!change&&<div className="error spread" role="alert">{error}<button onClick={refresh}>Refresh</button></div>}
  {list?<div className="content" key={list.id}>
  <Banner list={list}/><Composer list={list.id} act={act} busy={busy}/>
- <ul aria-label="Tasks">{list.tasks.map(task=><Row key={task.id} task={task} act={act} list={list.id} change={show} busy={busy}/>)}</ul>
- {!list.tasks.length&&<p className="empty">Add your first task to get started.</p>}</div>:<First act={act} busy={busy}/>}
+ <Filters list={list} filter={filter} set={setFilter} act={act} busy={busy} error={error}/>
+ <span className="sr" role="status">{notice}</span><span id="move-help" className="sr">Use the up and down arrows to move the task.</span>
+ <ul aria-label="Tasks">{visible.map((task,index)=><Row index={index} count={visible.length} move={filter==='All'?n=>reorder(index,n):undefined} key={task.id} task={task} act={act} list={list.id} change={show} busy={busy}/>)}</ul>
+ {!visible.length&&<p className="empty">{filter==='Done'?'No completed tasks yet.':filter==='Open'?'No open tasks.':'Add your first task to get started.'}</p>}</div>:<First act={act} busy={busy}/>}
  </main>
  {change&&<Changes act={act} list={list} busy={busy} change={change} error={error} close={()=>{show(undefined);fail('')}}/>}
  </div>
