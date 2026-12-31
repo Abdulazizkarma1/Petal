@@ -9,7 +9,7 @@ export async function GET(req:Request){
  const {data,error}=await db.auth.exchangeCodeForSession(code)
  if(error||!data.session||!data.user?.email||data.user.is_anonymous)return back('/login?error=expired')
  await saveSession(data.session,data.user.email)
- if(data.redirectType==='recovery'){
+ if('redirectType' in data&&data.redirectType==='recovery'){
   const jar=await cookies()
   jar.set('petal-recovery',data.user.id,{...options,maxAge:600})
   return back('/reset?change=1')
