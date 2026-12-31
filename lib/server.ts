@@ -18,7 +18,7 @@ export async function saveSession(s:Session,login:string){
 }
 export async function clearSession(){
  const jar=await cookies()
- for(const key of ['petal-access','petal-session','petal-login','petal-proof'])jar.delete(key)
+ for(const key of ['petal-access','petal-session','petal-login','petal-proof','petal-recovery'])jar.delete(key)
 }
 export async function current(){
  const jar=await cookies()
