@@ -32,7 +32,8 @@ export function useBoard(){
  if(r.status===401||(input.action==='logout'&&r.ok)){setData(undefined);location.replace('/login');return}
  const res=await r.json()
  if(!r.ok){if(r.status===409)await refresh();fail(res.error||'Could not save changes.');return}
- await refresh()
+ if(res.updated)setData(res.updated)
+ else await refresh()
  if(input.action==='create')select(res.id)
  if(input.action==='remove')select('')
  return res.id||'ok'

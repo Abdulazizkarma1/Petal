@@ -5,13 +5,13 @@ async function snapshot({db,user,login}:Auth){
  const result=await db.rpc('workspace')
  if(result.error)throw result.error
  const name=String(user.user_metadata.name||user.user_metadata.full_name||login.split('@')[0]||'Member').slice(0,60)
- return reply({lists:result.data,user:{id:user.id,name,login}})
+ return {lists:result.data,user:{id:user.id,name,login}}
 }
 const denied=()=>reply({error:'Please sign in again.'},401)
 export async function GET(){
  try{const auth=await current()
  if(!auth)return denied()
- return await snapshot(auth)
+ return reply(await snapshot(auth))
  }catch{return reply({error:'Could not load your lists. Try again.'},503)}
 }
 export async function POST(req:Request){
@@ -36,6 +36,7 @@ export async function POST(req:Request){
  }
  else return reply({error:'Unknown action.'},400)
  if(result.error)return reply({error:'That list or task is no longer available. Refresh and try again.'},409)
- return reply({id:result.data?.id})
+ const updated=await snapshot(auth).catch(()=>undefined)
+ return reply({id:result.data?.id,updated})
  }catch(e){return e instanceof InputError?reply({error:e.message},400):reply({error:'Could not save. Please try again.'},503)}
 }
