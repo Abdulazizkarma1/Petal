@@ -1,3 +1,4 @@
+import {validDate} from '@/lib/dates'
 import {current,reply,sameOrigin} from '@/lib/server'
 import {InputError,required,uuid} from '@/lib/validate'
 type Auth=NonNullable<Awaited<ReturnType<typeof current>>>
@@ -22,17 +23,28 @@ export async function POST(req:Request){
  const {db}=auth
  const input=await req.json()
  const action=input.action
+ const due=input.due||null
+ if(due!==null&&!validDate(due))throw new InputError('Choose a valid calendar date.')
  let result
  if(action==='create')result=await db.from('lists').insert({name:required(input.name,'a list name',100)}).select('id').single()
  else if(action==='rename')result=await db.from('lists').update({name:required(input.name,'a list name',100)}).eq('id',uuid(input.list)).select('id').single()
  else if(action==='remove')result=await db.from('lists').delete().eq('id',uuid(input.list)).select('id').single()
- else if(action==='add')result=await db.from('tasks').insert({list_id:uuid(input.list),body:required(input.body,'a task',500)}).select('id').single()
+ else if(action==='add')result=await db.from('tasks').insert({list_id:uuid(input.list),body:required(input.body,'a task',500),due}).select('id').single()
  else if(action==='edit'||action==='toggle'||action==='delete'){
  const id=uuid(input.id),list=uuid(input.list)
  if(action==='toggle'&&typeof input.done!=='boolean')throw new InputError('Invalid task state.')
  const t=db.from('tasks')
- const mutation=action==='edit'?t.update({body:required(input.body,'a task',500)}):action==='toggle'?t.update({done:input.done}):t.delete()
+ const mutation=action==='edit'?t.update({due,body:required(input.body,'a task',500)}):action==='toggle'?t.update({done:input.done}):t.delete()
  result=await mutation.eq('id',id).eq('list_id',list).select('id').single()
+ }
+ else if(action==='clear'){
+ if(!Array.isArray(input.ids)||!input.ids.length)throw new InputError('No completed tasks selected.')
+ result=await db.from('tasks').delete().eq('list_id',uuid(input.list)).eq('done',true).in('id',input.ids.map(uuid))
+ }
+ else if(action==='move'){
+ if(!Array.isArray(input.previous)||!Array.isArray(input.desired))throw new InputError('Choose an order.')
+ result=await db.rpc('reorder_tasks',{target:uuid(input.list),previous:input.previous.map(uuid),desired:input.desired.map(uuid)})
+ if(!result.data)return reply({error:'This list has changed. Refresh and try again.'},409)
  }
  else return reply({error:'Unknown action.'},400)
  if(result.error)return reply({error:'That list or task is no longer available. Refresh and try again.'},409)
