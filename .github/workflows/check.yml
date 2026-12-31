@@ -35,6 +35,6 @@ jobs:
           done
       - run: npm run check
       - run: npm run build
-# Check the built app without connecting to production
+      # Check the built app without connecting to production
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
