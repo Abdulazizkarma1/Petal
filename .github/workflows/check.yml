@@ -1,0 +1,37 @@
+name: Petal checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_fixture_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Apply migrations and check access as two users
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: local_fixture_only
+        run: |
+          set -e
+          for file in tests/database.sql supabase/migrations/*.sql tests/permissions.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - run: npm run check
+      - run: npm run build
