@@ -21,14 +21,14 @@ export default function Login(){
  e.preventDefault();if(pending)return
  const fields=Object.fromEntries(new FormData(e.currentTarget));busy(true);setError('')
  try{const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,action:join?'signup':'login'})})
- const json=await res.json();if(!res.ok||json.message){setError(json.error||json.message);return}
+ const json=await res.json();if(!res.ok||json.message){if(json.message)setJoin(false);setError(json.error||json.message);return}
  location.replace('/')
  }catch{setError('Could not reach Petal. Check your connection.')}finally{busy(false)}
  }}>
  <h2>{join?'Create an account':'Welcome back'}</h2>
- <p className="muted">{join?'Start with a private list.':'Sign in to your lists.'}</p>
+ <p className="muted">{join?'Use a username to start right away. For password recovery, use an email and verify it first.':'Sign in to your lists.'}</p>
  {join&&<label className="field">Your name<input name="name" autoComplete="name" required maxLength={60} placeholder="Your name"/></label>}
- <label className="field">Email or username<input name="login" autoCapitalize="none" spellCheck="false" autoComplete="username" required maxLength={160} placeholder="you@example.com"/></label>
+ <label className="field">Email or username<input name="login" autoCapitalize="none" spellCheck="false" autoComplete="username" required maxLength={160} placeholder={join?"e.g. adwoa23 or you@example.com":"you@example.com"}/></label>
  <Password create={join}/>{!join&&<Link className="forgot" href="/reset">Forgot password?</Link>}
  {error&&<p className="error" role="alert">{error}</p>}
  <button className="primary submit" disabled={pending}>{pending?'Please wait…':join?'Create account':'Sign in'}</button>
