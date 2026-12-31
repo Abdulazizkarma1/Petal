@@ -16,3 +16,13 @@ function Coral(){
  <circle r="10" fill="#FFD658"/>
  </g>
 }
+export function Garden({fraction=0}:{fraction?:number}){
+ return <svg className="garden" viewBox="-402 0 402 164" aria-hidden>
+ <path d="M-363 176C-355 165 -323 139 -279 136C-231 134 -206 158 -179 153C-111 142 -95 94 -33 101C-15 102 22 118 44 141L44 185Z" fill="var(--hill)"/>
+ <path d="M-222 174C-159 117 -92 170 -36 136C-7 120 19 116 40 117L40 174Z" fill="var(--ridge)"/>
+ <Bee/><g transform="translate(-123 68)"><Plant fraction={fraction}/></g>
+ <Spark x={-56} y={31} r={.9}/><Spark x={-76} y={18} r={.45}/><Spark x={-213} y={110} r={.9}/><Spark x={-224} y={125} r={.4}/>
+ <circle cx="-297" cy="49" r="3" fill="#FF845E"/><circle cx="-38" cy="91" r="4" fill="#FF845E"/><g color="var(--accent)"><Spark x={-279} y={126} r={.5}/></g><Coral/>
+ {fraction===1&&<g className="stars" color="#E99709"><Spark x={-189} y={43} r={1.5}/><Spark x={-66} y={76} r={1.2}/></g>}
+ </svg>
+}
