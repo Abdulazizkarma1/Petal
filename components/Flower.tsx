@@ -13,3 +13,14 @@ export function Flower({fraction}:{fraction:number}) {
   <path d="M-5 4 C-3 8 3 8 5 4" strokeLinecap="round" fill="none"/>
  </g>
 }
+export function Plant({fraction}:{fraction:number}){
+ return <g stroke="#282334" fill="var(--leaf)" strokeWidth="2.2" strokeLinejoin="round">
+  <path d="M0 14 C-14 42 7 63 0 118" fill="none" strokeWidth="3.2"/>
+  <path d="M0 93 C-32 91 -65 78 -72 46 C-31 43 -7 64 0 93Z M-1 75 C16 44 40 37 65 40 C56 70 25 80 -1 75Z"/>
+  <path d="M-2 91 Q-32 68 -55 57 M0 74 Q26 57 48 49" fill="none" strokeWidth="1.7" strokeLinecap="round"/>
+  <g transform="scale(1.06)"><Flower fraction={fraction}/></g>
+ </g>
+}
+export function Spark({x,y,r=1}:{x:number;y:number;r?:number}){
+ return <path transform={'translate('+x+' '+y+') scale('+r+')'} fill="currentColor" stroke="none" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12"/>
+}
