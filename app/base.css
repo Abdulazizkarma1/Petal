@@ -16,3 +16,7 @@ input::placeholder{color:var(--sub);opacity:1}
 .error{color:var(--late);background:var(--peach);padding:10px 13px;border-radius:10px;font-size:15px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .center{display:grid;min-height:100dvh;place-content:center;justify-items:center;gap:1rem}
+html[data-theme=dark]{color-scheme:dark;--paper:#1e1b29;--surface:#2d283f;--ink:#faf7ff;--accent:#c7b5ff;--on-accent:#1e1b29;--side:#262234;--sub:#bdb6cc;--border:#a69ebb;--line:#3d384c;--lav:#342d48;--active:#423660;--late:#ffae9b;--peach:#40252b;--hill:#463b64;--ridge:#665397;--leaf:#82b496;--petal-full:#a68aff;--petal-empty:#56506e}
+[data-theme=dark] nav button:not([aria-current]) svg{color:var(--sub)}
+.theme{display:flex;background:var(--paper);border-radius:12px;padding:4px;border:1px solid var(--line);margin:0 3px 24px;gap:3px}.theme button{color:var(--sub);flex:1;min-height:39px;font-size:15px}
+[data-theme=dark] .theme button:last-child,html:not([data-theme=dark]) .theme button:first-child{background:var(--active);color:var(--accent)}
