@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Star,House,Book,ShoppingBag,ListChecks,PanelLeft,Plus,ChevronDown,LogOut,Users} from 'lucide-react'
+import {Sun,Moon,Star,House,Book,ShoppingBag,ListChecks,PanelLeft,Plus,ChevronDown,LogOut,Users} from 'lucide-react'
 import {Logo} from './Logo'
 import {Workspace,initials,remaining} from '@/lib/types'
 import type {Act} from './useBoard'
@@ -16,6 +16,7 @@ export function Sidebar({data,selected,select,create,collapse,act}:{data:Workspa
  const Icon=i?Users:([Star,House,Book,ShoppingBag][index]||ListChecks)
  return <button key={l.id} aria-current={l.id===selected?'page':undefined} onClick={()=>select(l.id)}><Icon size={19}/><span>{l.name}</span><small aria-label={remaining(l)+' open'}>{remaining(l)}</small></button>
  })}</section>:null})}</nav>
+ <div className="theme" role="group" aria-label="Appearance">{['Light','Dark'].map((t,i)=><button key={t} onClick={()=>{document.documentElement.dataset.theme=t.toLowerCase();try{localStorage.setItem('petal-theme',t.toLowerCase())}catch{}}}>{i?<Moon size={18}/>:<Sun size={18}/>}{t}</button>)}</div>
  <div className="sidebar-foot">
  {menu&&<div className="account pop"><p>{user.login}</p><button onClick={()=>act({action:'logout'})}><LogOut size={18}/>Sign out</button></div>}
  <button className="profile" aria-expanded={menu} onClick={()=>set(!menu)}><Avatar name={user.name}/><span>{user.name}</span><ChevronDown size={20}/></button></div></div>
